@@ -1,7 +1,24 @@
+#include <chrono>
 #include <iostream>
-#include <windows.h>
 #include <string>
+#include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 using namespace std;
+
+//clears the console with an escape code, so no system() call is needed
+void clearScreen()
+{
+    cout<<"\033[2J\033[H"<<flush;
+}
+
+//waits for the given time after showing what was printed so far
+void pauseFor(int milliseconds)
+{
+    cout<<flush;
+    this_thread::sleep_for(chrono::milliseconds(milliseconds));
+}
 
 //function prototypes
 char menu (void);
@@ -19,8 +36,17 @@ void animation();
 //main function
 int main()
 {
+#ifdef _WIN32
+    //older Windows consoles need escape codes switched on
+    HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD mode = 0;
+    if (GetConsoleMode(console, &mode))
+    {
+        SetConsoleMode(console, mode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
+#endif
     int point1,point2;
-    int u=0,player,winer;
+    int u=0,winer=0;
     char choice;
     char game [3][3];
     string p1,p2;
@@ -36,14 +62,14 @@ int main()
     case '1':
         {
             help();
-            system ("cls");
+            clearScreen();
             goto homescreen;
             break;
         }
     case '2':
         {
            // start:
-            system("cls");
+            clearScreen();
             cout<<"starting";
             loading ();
             while(u==0)
@@ -54,7 +80,7 @@ int main()
 
                 if (p1=="")
                 {
-                    system("cls");
+                    clearScreen();
                     cout<<"please insert a name"<<endl;
                 }
                 else
@@ -67,7 +93,7 @@ int main()
                 cout<<"Enter Player [2] name : ";
                 getline(cin,p2);
                 if(p2=="")
-                {system("cls");
+                {clearScreen();
                     cout<<"Please insert a name"<<endl;
                 }
                 else
@@ -80,14 +106,14 @@ int main()
                 p2.append("(1)");
             }
             cout<<endl<<"<Wish You Guys The Best>"<<endl;
-            Sleep(1000);
+            pauseFor(1000);
             restart://restart
             reset(game);
             u=0;
             for (int i=0;i<9;)
             {
                 //player-1 turns
-                system ("cls");
+                clearScreen();
                 grids(game);
                 while (u==0)
                 {
@@ -95,7 +121,7 @@ int main()
                     u=data_1(game);
                     if(u==2)
                     {
-                        system("cls");
+                        clearScreen();
                         cout<<"Restarting";
                         loading();
                         exchange(&p1,&p2,&point1,&point2);
@@ -103,7 +129,7 @@ int main()
                     }
                     else if(u==3)
                     {
-                        system("cls");
+                        clearScreen();
                         cout<<"loading";
                         loading();
                         goto homescreen;
@@ -119,7 +145,7 @@ int main()
                 //player-2 turns
                 if(i!=9)
                 {
-                    system ("cls");
+                    clearScreen();
                     grids(game);
 
                     while (u==0)
@@ -128,7 +154,7 @@ int main()
                         u=data_2(game);
                         if(u==2)
                         {
-                            system("cls");
+                            clearScreen();
                             cout<<"Restarting";
                             exchange(&p1,&p2,&point1,&point2);
                             loading();
@@ -136,7 +162,7 @@ int main()
                         }
                         else if(u==3)
                         {
-                            system("cls");
+                            clearScreen();
                             cout<<"loading";
                             loading();
                             goto homescreen;
@@ -151,7 +177,7 @@ int main()
                     }
                 }
             }
-            system("cls");
+            clearScreen();
             grids(game);
 
             if (winer==1)
@@ -174,10 +200,10 @@ int main()
             cout<<endl<<"If you want to restart with same players enter 'R'"<<endl;
             cout<<"Else enter any key to go back to main menu"<<endl;
             u=back();
-            system ("cls");
+            clearScreen();
             if (u==1)
             {
-                system("cls");
+                clearScreen();
                 cout<<"Restarting";
                 loading();
                 exchange(&p1,&p2,&point1,&point2);
@@ -193,7 +219,7 @@ int main()
         }
     default:
         {
-            system ("cls");
+            clearScreen();
             cout<<"Invalid choice select again"<<endl;
             goto homescreen;
         }
@@ -232,7 +258,7 @@ void help(void)
 {
     char waste;
     char eg [3][3]={{'1','2','3'},{'4','5','6'},{'7','8','9'}};
-    system ("cls");
+    clearScreen();
     cout<<endl;
     cout<<endl<<"---> If you want to restart the game in your turn then press r";
     cout<<endl<<"---> After restarting game will continue with same player and their current score";
@@ -258,14 +284,14 @@ void help(void)
 //this function is for starting ANIMATIONION
 void loading(void)
 {
-    Sleep(400);
+    pauseFor(400);
     cout<<".";
-    Sleep(400);
+    pauseFor(400);
     cout<<".";
-    Sleep(400);
+    pauseFor(400);
     cout<<".";
-    Sleep(400);
-    system ("cls");
+    pauseFor(400);
+    clearScreen();
 }
 //Player 1 input + comparision
 int data_1(char game[3][3])
@@ -522,17 +548,17 @@ void exchange(string* p1,string* p2, int* point1,int* point2)
 }
 void animation()
 {
-	cout<<"<";  Sleep(100);
-	cout<<"T";  Sleep(100);
-	cout<<"i";  Sleep(100);
-	cout<<"c";  Sleep(100);
-	cout<<" ";  Sleep(100);
-	cout<<"T";  Sleep(100);
-	cout<<"a";  Sleep(100);
-	cout<<"c";  Sleep(100);
-	cout<<" ";  Sleep(100);
-	cout<<"T";  Sleep(100);
-	cout<<"o";  Sleep(100);
-	cout<<"e";  Sleep(100);
-	cout<<">";  Sleep(100);
+	cout<<"<";  pauseFor(100);
+	cout<<"T";  pauseFor(100);
+	cout<<"i";  pauseFor(100);
+	cout<<"c";  pauseFor(100);
+	cout<<" ";  pauseFor(100);
+	cout<<"T";  pauseFor(100);
+	cout<<"a";  pauseFor(100);
+	cout<<"c";  pauseFor(100);
+	cout<<" ";  pauseFor(100);
+	cout<<"T";  pauseFor(100);
+	cout<<"o";  pauseFor(100);
+	cout<<"e";  pauseFor(100);
+	cout<<">";  pauseFor(100);
 }
